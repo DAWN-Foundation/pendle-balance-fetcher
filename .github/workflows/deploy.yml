@@ -1,4 +1,4 @@
-name: DEV Build and Deploy
+name: Build and Deploy
 
 on:
   push:
@@ -40,9 +40,9 @@ jobs:
           push: true
           cache-from: type=registry,ref=${{env.REPOSITORY}}/pendle_balance_fetcher:buildcache
           cache-to: type=registry,ref=${{env.REPOSITORY}}/pendle_balance_fetcher:buildcache,mode=max
-          tags: ${{env.REPOSITORY}}/dev_pendle_balance_fetcher:${{ github.run_number }}
+          tags: ${{env.REPOSITORY}}/pendle_balance_fetcher:${{ github.run_number }}
 
-  dev-deploy:
+  deploy:
     runs-on: [self-hosted]
     timeout-minutes: 60
     needs: build-and-publish
@@ -76,16 +76,17 @@ jobs:
           chmod +x ./yq
         working-directory: cd-dawn
 
-      - name: Update image tag
-        run: ./yq e '.image.tag = "${{ github.run_number }}"' -i apps/services/pendle-balance-fetcher-dev/values.yaml
+      # Sets the repository too, so cd-dawn always points at the image this run built.
+      - name: Update image
+        run: ./yq e '.image.repository = "registry.dawninternet.net/dawn-foundation/pendle_balance_fetcher" | .image.tag = "${{ github.run_number }}"' -i apps/services/pendle-balance-fetcher/values.yaml
         working-directory: cd-dawn
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add apps/services/pendle-balance-fetcher-dev/values.yaml
-          git commit -m "pendle-balance-fetcher dev -> ${{ github.run_number }}" || { echo "no changes"; exit 0; }
+          git add apps/services/pendle-balance-fetcher/values.yaml
+          git commit -m "pendle-balance-fetcher -> ${{ github.run_number }}" || { echo "no changes"; exit 0; }
           git push origin HEAD:main
         working-directory: cd-dawn
 
