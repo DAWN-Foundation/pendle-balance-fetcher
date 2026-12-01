@@ -76,16 +76,21 @@ jobs:
           chmod +x ./yq
         working-directory: cd-dawn
 
-      # Sets the repository too, so cd-dawn always points at the image this run built.
+      # Both instances (one per Pendle market) run the same image. Sets the
+      # repository too, so cd-dawn always points at the image this run built.
       - name: Update image
-        run: ./yq e '.image.repository = "registry.dawninternet.net/dawn-foundation/pendle_balance_fetcher" | .image.tag = "${{ github.run_number }}"' -i apps/services/pendle-balance-fetcher/values.yaml
+        run: |
+          set -euo pipefail
+          for app in susdinfra-pendle-balance-fetcher usdinfra-pendle-balance-fetcher; do
+            ./yq e '.image.repository = "registry.dawninternet.net/dawn-foundation/pendle_balance_fetcher" | .image.tag = "${{ github.run_number }}"' -i "apps/services/${app}/values.yaml"
+          done
         working-directory: cd-dawn
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add apps/services/pendle-balance-fetcher/values.yaml
+          git add apps/services/susdinfra-pendle-balance-fetcher/values.yaml apps/services/usdinfra-pendle-balance-fetcher/values.yaml
           git commit -m "pendle-balance-fetcher -> ${{ github.run_number }}" || { echo "no changes"; exit 0; }
           git push origin HEAD:main
         working-directory: cd-dawn
