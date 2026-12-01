@@ -29,12 +29,16 @@ Run locally with `yarn start`, or `docker build -t pendle-balance-fetcher .`.
   `main`; bump `version` in `Chart.yaml` for every chart change.
 - `deploy.yml`: on push to `main`, builds
   `registry.dawninternet.net/dawn-foundation/pendle_balance_fetcher:<run>` and sets the
-  image in cd-dawn `apps/services/pendle-balance-fetcher/values.yaml`. There is one
-  instance, shared by every infrafi-api environment.
-- Plain env (`CHAIN_ID`, `PENDLE_*`) lives in that cd-dawn `values.yaml`; `BASE_RPC` comes
-  from Vault (`services/pendle-balance-fetcher/pendle-balance-fetcher-secrets`).
-- In-cluster only: `http://pendle-balance-fetcher.pendle-balance-fetcher.svc.cluster.local:8080`.
+  image for both instances in cd-dawn, one per Pendle market:
+  - `apps/services/susdinfra-pendle-balance-fetcher/values.yaml` (sUSD.infra)
+  - `apps/services/usdinfra-pendle-balance-fetcher/values.yaml` (USD.infra)
 
+  Each instance is shared by every infrafi-api environment.
+- Plain env (`CHAIN_ID`, `PENDLE_*`) lives in each instance's cd-dawn `values.yaml`;
+  `BASE_RPC` comes from one Vault entry both share
+  (`services/pendle-balance-fetcher/pendle-balance-fetcher-secrets`).
+- In-cluster: `http://<instance>.<instance>.svc.cluster.local:8080`. Over the VPN:
+  `https://<instance>.infrastructure.finance`.
 
 ## Set up
 
