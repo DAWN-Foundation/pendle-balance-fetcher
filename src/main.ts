@@ -98,8 +98,8 @@ function send(res: http.ServerResponse, status: number, body: unknown) {
   res.end(JSON.stringify(body));
 }
 
-// ~15 minutes of Base blocks (2s each).
-const BLOCK_DELAY = 450;
+// ~15 minutes of Base blocks (0.2s each).
+const BLOCK_DELAY = 4500;
 
 async function syDecimals(): Promise<number> {
   const sy = new ethers.Contract(
